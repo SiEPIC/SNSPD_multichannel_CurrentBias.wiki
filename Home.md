@@ -33,10 +33,14 @@ This quasi-current source provides necessary features for SNSPD biasing with **4
 
 ## For Users:
 
-### [Hardware & Firmware Architecture](Hardware-Setup)
-### [Firmware Installation](Firmware-Installation)
-### [GUI Installation](GUI-Installation)
-### [GUI Guide](GUI-Guide)
-### [Nix Flake](Nix-Flake)
+**[Hardware & Firmware Architecture](Hardware-Setup)**
+
+**[Firmware Installation](Firmware-Installation)** 
+
+**[GUI Installation](GUI-Installation)** 
+
+**[GUI Guide](GUI-Guide)** 
+
+**[Nix Flake](Nix-Flake)** 
 
 
