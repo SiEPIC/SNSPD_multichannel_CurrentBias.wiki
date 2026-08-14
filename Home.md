@@ -1,20 +1,4 @@
 
-## Table of Contents
-- [Overview](#overview-of-the-4-channel-snspd-biasing-current-source)
-- [GUI Launch](#gui-launch)
-  - [Install uv](#1-install-uv-python-package-and-project-manager)
-  - [Create Python Environment](#2-create-python-environment)
-    - [MacOS & linux](#macos--linux)
-    - [Windows](#windows)
-  - [Launch GUI](#3-launch-gui)
-- [Firmware Setup](#firmware-setup)
-  - [EIM Application Installation](#1-install-esp-idf-installation-manager-eim-application)
-  - [EIM setup](#2-eim-setup)
-  - [Flashing Firmware](#3-flashing-firmware)
-- [Nix Flake](#nix-flake-for-nixos)
-
-<br>
-
 # Overview of the 4-channel SNSPD biasing current source
 
 ![PCB](./Documentation/images/pcb.jpg)
