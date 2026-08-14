@@ -1,10 +1,9 @@
-### Install uv python package and project manager
+# MacOS & Linux 
+
+### 1. Install uv python package and project manager
 **[uv Installation Guide](https://docs.astral.sh/uv/getting-started/installation)**
 
-### Create Python environment 
-
-#### MacOS & Linux 
-Requires `libusb` installation.
+### 2. Install `libusb`
 - MacOS:
 
 ```bash
@@ -16,24 +15,33 @@ brew install libusb
 sudo apt install libusb-1.0-0  
 ```
 
-##### Activate venv
+### 3. Create the Python environment
 ```bash
 cd GUI/ 
-
 uv sync 
 ```
 
-#### Windows:
+### 4. Launch GUI
+```bash
+uv run gui
+```
+GUI runs locally as an html file \
+Default URL: `http://127.0.0.1:8006`
 
-1. Open PowerShell and install uv
+<br>
+
+# Windows
+
+### 1. Open PowerShell and install uv
 
 ```bash
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
-2. Install driver for ESP32 UART chip: [CP210x Universal Windows Driver](https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads) 
+### 2. Install driver for ESP32 UART chip
+**[CP210x Universal Windows Driver](https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers?tab=downloads)** 
 
 
-3. Open Device Manager and update driver
+### 3. Open Device Manager and update driver
 <div align="center">
   <img src="./Documentation/images/update_driver2.png" alt="Device Manager" width="70%">
   <p><em>Click Update Driver</em></p>
@@ -53,7 +61,7 @@ cd \GUI
 uv sync 
 ```
 
-### Launch GUI
+### 4. Launch GUI
 ```bash
 uv run gui
 ```
