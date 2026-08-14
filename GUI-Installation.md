@@ -53,7 +53,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
   <p><em>Choose the downloaded driver, and click update</em></p>
 </div>
 
-4. Create the Python environment
+### 4. Create the Python environment
 
 ```bash
 cd \GUI
@@ -61,7 +61,7 @@ cd \GUI
 uv sync 
 ```
 
-### 4. Launch GUI
+### 5. Launch GUI
 ```bash
 uv run gui
 ```

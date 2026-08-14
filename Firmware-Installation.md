@@ -1,7 +1,7 @@
 ### Install ESP-IDF Installation Manager (EIM) Application
 
 **[EIM GUI Installation Guide](https://dl.espressif.com/dl/eim/?tab=online)** \
-\
+<br>
 Download GUI installer file for your device's OS 
 
 ### EIM Setup 
@@ -26,12 +26,12 @@ idf.py build
 5. Connect laptop and ESP32 with micro USB cable
 6. Flash firmware  
 
-##### Single USB connection:
+**Single USB connection:**
 ```bash
 idf.py flash 
 ```
 
-##### Multiple USB connections:
+**Multiple USB connections:**
 Need to specify the USB port with esp32 connection.
 
 | OS | How to find it | Example |
@@ -46,8 +46,9 @@ idf.py -p <your_port> flash
 
 #e.g. idf.py -p /dev/ttyUSB0 flash
 ```
+<br>
 
-##### Linux only
+**Linux only**
 Need to add group for permission
 ```bash
 sudo usermod -aG dialout $YOUR_USER

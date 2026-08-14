@@ -33,6 +33,8 @@ This quasi-current source provides necessary features for SNSPD biasing with **4
 
 <br>
 
+[Firmware Installation](Firmware-Installation)
+
 # GUI Instruction
 
 ## Connecting to ESP32
