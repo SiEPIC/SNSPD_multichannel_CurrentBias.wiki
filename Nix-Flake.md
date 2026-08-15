@@ -1,11 +1,15 @@
-**[Nix installation guide](https://nix.dev/install-nix.html)** \
+**GUI Launch:**
+
+**[Nix installation guide](https://nix.dev/install-nix.html)**
+
 No need to separately install `uv` or `libusb`
 
 ```bash
-cd GUI/ 
+cd GUI/
 nix develop 
+python3 src/gui/main.py 
 ```
-**Nix Flake:**
+**Firmware Flash:**
 
 ```bash
 cd Firmware/

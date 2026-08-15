@@ -11,7 +11,7 @@ Download GUI installer file for your device's OS
 3. Choose version `v.5.4.4`
 4. Start installation
 
-### Flashing Firmware
+### Flash Firmware
 1. Go to ESP-IDF Version Management in the application 
 2. Open `IDF terminal` by clicking the laptop icon on the left
 3. Move to the cloned repository
