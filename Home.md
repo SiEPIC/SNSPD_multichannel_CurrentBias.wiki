@@ -2,8 +2,6 @@
 
 ### For Users
 
-**[Hardware & Firmware Architecture](Hardware-Setup)**
-
 **[Firmware Installation](Firmware-Installation)** 
 
 **[GUI Installation](GUI-Installation)** 
@@ -14,3 +12,4 @@
 
 **[Nix Flake](Nix-Flake)** 
 
+**[Hardware & Firmware Architecture](Hardware-Setup)**
