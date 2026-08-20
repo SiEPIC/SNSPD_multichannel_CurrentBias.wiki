@@ -8,7 +8,11 @@
 
 **[GUI Guide](GUI-Guide)** 
 
+**[Initial Calibration](Initial-Calibration)**
+
 ### For Developers
+
+**[Using Python script without GUI](Python-Script-without-GUI)**
 
 **[Nix Flake](Nix-Flake)** 
 
