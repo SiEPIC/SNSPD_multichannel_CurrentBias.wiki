@@ -2,7 +2,7 @@
 ## Control Tab
 
 <div align="center">
-  <img src="./Documentation/images/ctrl_tab.png" alt="Device Manager" width="90%">
+  <img src="./Documentation/images/ctrl_tab.png" alt="Device Manager" width="100%">
   <p><em>Control Tab</em></p>
 </div>
 
@@ -15,13 +15,18 @@
 - Source steady biasing current at set voltage
 - $1 k \Omega$ and $100 k \Omega$ resistors are in series to supply current to the nano-wire with set DAC voltage
 - Current read-back on the GUI allows easy current measurement 
->Required User Inputs:
+
+>**Required User Inputs:**
 >1. Voltage in V
->  <br>
 > 2. (Optional) Timer (Time units: Min, Hour, Day, Month) 
 >
+<br>
+
 - When the timer is set, the specified channel will supply the set voltage for the set duration
-- When electrometer is connected in `calib tab` and timer is set, comparison plot will be available after the duration as a clickable link under STOP button or as a txt file in `output/` directory
+
+<br>
+
+- When electrometer is connected in `calib tab` and timer is set, comparison plot will be available as a clickable link under STOP button or as a txt file in `output/` directory after timer is done
 - Electrometer comparison plot is useful for comparing calibrated current sensing on PCB to a commercial instruments for reliability of the PCB measurement
 
 ### 3. Sweep Mode
@@ -32,7 +37,8 @@
 >**Required User Inputs:**
 >1. Voltage Range (Default: $\pm 0.5V$, software cap at $\pm 1.5 V$)
 >2. Step Size (Default: $10 m V$)
->
+
+
 >**For v1.0 PCB** \
 >*PCB Component Limit:* Maximum sweep range is *$\pm 1.5 V$*
 >  - Op-amp's reference voltage is $\pm 2.5 V$ 
@@ -46,16 +52,13 @@
 - Default is set to 10 SPS, which is slightly faster than commercial electrometer's default NPLC settings, but with slightly less precision 
 - User can change this ODR setting from the GUI from the options in the figure above 
 
-<!-- <div align="center">
-  <img src="./Documentation/images/adc_sps.png" alt="Device Manager" width="90%">
-  <p><em>ODR settings</em></p>
-</div>
-<br> -->
+### NOTE!
+>The more channel enabled (Not in OFF mode), the slower the measurement
 
 ## Calibration Tab
 
 <div align="center">
-  <img src="./Documentation/images/calib_tab.png" alt="Device Manager" width="90%">
+  <img src="./Documentation/images/calib_tab.png" alt="Device Manager" width="100%">
   <p><em>Calibration Tab</em></p>
 </div>
 <br>
