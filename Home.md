@@ -10,6 +10,8 @@
 
 **[Initial Calibration](Initial-Calibration)**
 
+**[PCB Characterization](tests)**
+
 ### For Developers
 
 **[Using Python script without GUI](Python-Script-without-GUI)**

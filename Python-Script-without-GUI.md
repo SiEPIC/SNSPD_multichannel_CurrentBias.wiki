@@ -1,8 +1,13 @@
 # Using `vs_controller` without the GUI
 
 `vs_controller.py` (at `GUI/src/gui/controller/vs_controller.py`) is
-self-contained: its only runtime dependency is `pyserial`. It can be imported
+self-contained: its only runtime dependency is `pyserial`.  \
+It can be imported
 and driven from any Python script or Jupyter notebook
+
+**Make sure that you follow the PCB initial calibration steps before first time usage. The calibration guide is in [this page](Initial-Calibration)** 
+-   Highly recommend using GUI for this calibration.
+
 ## Dependencies
 
 Install `pyserial` in the environment the notebook uses:
@@ -10,10 +15,6 @@ Install `pyserial` in the environment the notebook uses:
 ```
 pip install pyserial
 ```
-
-You do **not** need `import serial` in your own code. `vs_controller`
-imports it internally and wraps every serial read/write behind
-`VoltageSourceController`.
 
 ## Importing
 
@@ -71,6 +72,8 @@ firmware zeros every channel after 2.5 s because no heartbeat is running.
 
 All are fire-and-forget writes terminated with `\0`. Each returns `False`
 silently if the port is not open.
+
+> For Channel ID and corresponding channels on the PCB, look at [this page](GUI-Guide#note)
 
 - `send_off(ch)`
 - `send_steady(ch, voltage, duration, time_unit)`

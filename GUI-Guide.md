@@ -1,10 +1,13 @@
 
+
 ## Control Tab
+
 
 <div align="center">
   <img src="./Documentation/images/ctrl_tab.png" alt="Device Manager" width="100%">
   <p><em>Control Tab</em></p>
 </div>
+
 
 ### 1. ESP Connection
 - Choose USB port dedicated for ESP32. Auto-detection will pick the most probable port. 
@@ -53,6 +56,13 @@
 - User can change this ODR setting from the GUI from the options in the figure above 
 
 ### NOTE!
+<div align="center">
+  <img src="./Documentation/images/channels.png" alt="Device Manager" width="70%">
+  <p><em>Channel ID</em></p>
+</div>
+
+- Channels on the GUI correspond to the PCB channels as in the above image
+
 >The more channel enabled (Not in OFF mode), the slower the measurement
 
 ## Calibration Tab
@@ -77,12 +87,26 @@
 ### 4. Factory Calibration
 - Calibrates components that require manual electrometer measurement
 - The resistors and pins specified in the image below need to be calibrated with precision electrometer (e.g. DMM 6500 6.5 digit multimeter) 
-- For resistance measurement, use 4-wire Kelvin measurement
+
 <div align="center">
-  <img src="./Documentation/images/calib_current_sense.jpeg" alt="Device Manager" width="60%">
-  <p><em>Components that need to be calibrated</em></p>
+
+| <img src="./Documentation/images/calib_current_sense.jpeg" width="300"> | <img src="./Documentation/images/dac_pins.png" width="240"> |
+|:---:|:---:|
+| *Required resistors and pin for calibration* | *Probe DAC's $V_{REFIN}$ pin (4th pin)* |
+
 </div>
-<br>
+
+1. Set electrometer NPLC to its maximum
+
+2. 4-wire Kelvin Measurement on $402 \Omega$ & $1 k \Omega$ resistors
+
+3. Measure 2.5V DAC reference voltage
+
+4. Input measured values on the GUI in `Calib tab`
+
+5. Apply values by clicking `calibrate` 
+
+6. Repeat step 1 ~ 5 for the rest of the channels
 
 >**Required User Inputs:** \
 > $R_{sense} = 1 k \Omega \pm 1\%$, $R_{gain} = 402 \Omega \pm 1\%$, $V_{REF_{DAC}} = 2.5 V \pm 0.5\%$
