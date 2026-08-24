@@ -18,4 +18,4 @@
 
 **[Nix Flake](Nix-Flake)** 
 
-**[Hardware & Firmware Architecture](Hardware-Setup)**
+**[Hardware & Firmware Architecture](Hardware&Firmware-Architecture)**
