@@ -2,27 +2,39 @@
 
 `vs_controller.py` (at `GUI/src/gui/controller/vs_controller.py`) is
 self-contained: its only runtime dependency is `pyserial`. It can be imported
-and driven from any Python script — the GUI is one consumer of it, not a
-prerequisite.
+and driven from any Python script or Jupyter notebook
+## Dependencies
+
+Install `pyserial` in the environment the notebook uses:
+
+```
+pip install pyserial
+```
+
+You do **not** need `import serial` in your own code. `vs_controller`
+imports it internally and wraps every serial read/write behind
+`VoltageSourceController`.
 
 ## Importing
 
-No relative imports are used inside the file, so any of these work:
-
 ```python
-# Option A — script sits next to a copy of the file
+# Script sits next to a copy of the file
 from vs_controller import VoltageSourceController, DataLog
-
-# Option B — reach into the source tree without installing
-import sys, pathlib
-sys.path.insert(0, str(pathlib.Path(
-    "/home/ta1/SNSPD_multichannel_CurrentBias/GUI/src/gui/controller"
-)))
-from vs_controller import VoltageSourceController, DataLog
-
-# Option C — install the package (`pip install -e .` from the GUI directory)
-from gui.controller.vs_controller import VoltageSourceController, DataLog
 ```
+
+## Jupyter usage pattern
+
+In a notebook, keep one `VoltageSourceController` alive across cells rather
+than reconnecting per cell. A typical layout is:
+
+- **Cell 1** — import + `vs = VoltageSourceController()` + `configure_output`
+  + `connect` + `start_reading`. Run once at the top of the session.
+- **Middle cells** — call `send_sweep` / `send_steady` and read samples.
+- **Last cell** — `send_off` / `stop_reading` / `disconnect`.
+
+`connect` and `disconnect` open and close the serial port; doing them
+repeatedly forces the ESP through its 2.5 s cable-watchdog and drops
+whatever run is in flight.
 
 ## Lifecycle
 
@@ -67,7 +79,11 @@ silently if the port is not open.
   runs indefinitely and ignores `duration`**. `"Inf"` is the common case —
   use it unless you specifically want the firmware to auto-turn-off after a
   bounded interval.
-- `send_sweep(ch, range_v, step_mv)` — sweeps ±`range_v` in `step_mv` steps.
+- `send_sweep(ch, range_v, step_size_mv)` — sweeps ±`range_v` in
+  `step_size_mv` millivolt steps. `range_v` is clamped to
+  `vs.sweep_range_max_v` (default **1.5 V**) with a console warning if
+  exceeded; override the attribute on the instance if you really need a
+  wider sweep.
 - `send_calibration(ch, r_1k, r_gain, dac_vref)` — persisted in NVS on the ESP.
 - `send_odr(ch, sps)` — ADC output data rate.
 - `send_command(raw: str) → bool` — raw escape hatch.
@@ -98,12 +114,118 @@ current: float   # µA
 time_s: float    # seconds since firmware boot (NOT wall time)
 ```
 
-### Sweep TXT logging
+## Example — Jupyter setup cell
+
+Run this once at the top of the notebook. `output/sweep/` holds sweep TXTs;
+`output/log/` holds the diag file.
+
+```python
+from vs_controller import VoltageSourceController
+
+vs = VoltageSourceController()
+vs.log_callback = lambda s: print("[esp]", s)
+
+# Route sweep vs. diag/steady to separate subfolders. Call before connect
+# so the diag log lands in output/log/ too.
+vs.configure_output("output", sweep_subdir="sweep", log_subdir="log")
+
+vs.connect(<Your USB connection>, 115200)
+vs.start_reading()   
+```
+
+Teardown cell (run once when done):
+
+```python
+vs.stop_reading()
+vs.disconnect()
+```
+
+## Example — steady
+
+Prints each new sample — swap the `print` for a plot append, a variable
+capture, or nothing at all if you only care that the bias is on.
+
+```python
+import time
+
+ch, applied_v = 0, 0.25
+vs.send_steady(ch, applied_v, 0, "Inf")
+
+try:
+    while vs.is_connected:
+        s = vs.peek_latest_sample(ch)
+        if s is not None:
+            print(f"{s.voltage:.6f} V, {s.current:.6f} µA, {s.voltage / s.current} Ohm")
+        time.sleep(1.0)   # sampling cadence
+except KeyboardInterrupt:
+    pass
+finally:
+    vs.send_off(ch)       
+```
+
+## Example — sweep
+
+Saves to user specified txt file name.
+Sweep range is software capped at $\pm 1.5V$
+
+```python
+import time
+import matplotlib.pyplot as plt
+
+ch = 0
+vs.clear_channel_data(ch)                              # discard prior samples
+vs.start_sweep_log(ch, filename="sweep_A_1p5V.txt")    # optional TXT → output/sweep/
+vs.send_sweep(ch, range_v=1.5, step_size_mv=10)
+
+try:
+    # Wait for the firmware to report OFF (mode == 2) after finishing the sweep.
+    while vs.is_connected:
+        s = vs.peek_latest_sample(ch)
+        if s is not None and s.mode >= 2:
+            break
+        time.sleep(0.1)
+
+    data = vs.get_channel_data(ch)          # list[DataLog], in arrival order
+    voltages = [d.voltage for d in data]    # or: np.array([...])
+    currents = [d.current for d in data]
+
+    plt.plot(voltages, currents)
+    plt.xlabel("Voltage (V)")
+    plt.ylabel("Current (µA)")
+    plt.show()
+finally:
+    vs.stop_sweep_log(ch)
+    vs.send_off(ch)
+```
+
+Skip `start_sweep_log` / `stop_sweep_log` entirely if you don't want a TXT
+on disk — `get_channel_data(ch)` still works
+
+`vs` stays connected between cells; only the teardown cell calls
+`stop_reading` / `disconnect`.
+
+## Output folder layout
+
+- `configure_output(output_dir="output", sweep_subdir=None, log_subdir=None)`
+  — set where sweep TXTs and the diag log go. When both `*_subdir` args are
+  None (the GUI default) everything lands flat in `output_dir`. Pass e.g.
+  `sweep_subdir="sweep", log_subdir="log"` to split them into
+  `output/sweep/*.txt` and `output/log/*.log`. Safe to call before
+  `connect` — do it early if you want the diag log routed into
+  `log_subdir` from the start.
+- `start_reading` accepts the same three kwargs and forwards them to
+  `configure_output`, so a notebook can do it all in one call.
+
+## Sweep TXT logging
 
 Automatic once `start_reading` is running: every `data,…` line with
 `mode == 0` is written to the channel's open sweep file.
 
-- `start_sweep_log(ch) → path` — auto-rotates by timestamp.
+- `start_sweep_log(ch, filename=None) → path` — auto-rotates by timestamp
+  when `filename` is None. A bare `filename` is placed under the configured
+  sweep dir; an absolute path is used as-is. Useful in notebooks where you
+  want a run-specific name (`"cooldown_A_1p2V.txt"`) rather than a
+  timestamp.
 - `stop_sweep_log(ch)`
 - `sweep_log_path(ch) → str`
 
@@ -131,103 +253,25 @@ external ticker is required.
 1. **Reader thread** (`start_reading`) — parses `data,…` and `calib,…`;
    forwards everything else to `log_callback`; writes sweep rows.
 2. **Heartbeat thread** (`connect`) — writes `hb` every 2 s. The firmware
-   zeros every channel after 2.5 s without input. `connect` starts it,
+   zeros every channel after 4s without input. `connect` starts it,
    `disconnect` stops it.
 3. **Reconnect thread** — appears only after a USB drop, polls `list_ports()`
    for the last-known device, and re-runs `connect` + `start_reading` when
    it reappears. Bounded by `_reconnect_timeout_s = 30 s`. Set
    `vs._auto_reconnect = False` before `disconnect()` to opt out.
 
-A diagnostic file `vs_diag_<timestamp>.log` is opened in `output_dir` on each
-`connect`. It captures every non-`data,` line and heartbeat scheduling gaps.
-Line-buffered so it survives a killed process.
+A diagnostic file `vs_diag_<timestamp>.log` is opened on each `connect`. It
+lands in the configured log dir (`output_dir/log_subdir` if you passed
+`log_subdir`, otherwise flat `output_dir`) and captures every non-`data,`
+line and heartbeat scheduling gaps. Line-buffered so it survives a killed
+process.
 
-## Gotchas
+## Somethings to be careful
 
 - `connect` alone does not spawn the reader — you must call `start_reading`.
-- The ring buffer is bounded at 4096 samples. Fine for typical sweeps
-  (~3000 points at 1.5 V range / 1 mV step). Very fine sweeps overflow and
-  the oldest samples drop off the head; the sweep TXT is unaffected because
-  it is written straight to disk.
 - `send_command` returns `False` silently if the port is not open. Check the
   return value or `is_connected` if you care.
 - `DataLog.time_s` is a firmware clock, not epoch. Stamp `time.time()`
   yourself when you read if you need wall time.
 - The class is thread-safe for the exposed operations. Do not reach into
   `_serial` or `_data_buffers` directly — use the accessors above.
-
-## Example — steady
-
-```python
-import csv
-import time
-from vs_controller import VoltageSourceController
-
-vs = VoltageSourceController()
-vs.log_callback = lambda s: print("[esp]", s)
-
-vs.connect(vs.guess_port(), 115200)
-vs.start_reading(output_dir="output")
-
-ch, applied_v = 0, 0.25
-
-# Run indefinitely — "Inf" ignores the duration argument.
-vs.send_steady(ch, applied_v, 0, "Inf")
-
-# Bounded run (firmware auto-turns off after `duration` `unit`s):
-# vs.send_steady(ch, applied_v, 300, "Sec")
-
-path = f"output/pcb_ch{ch}_{int(time.time())}.txt"
-with open(path, "w", newline="") as f:
-    w = csv.writer(f, delimiter="\t")
-    w.writerow(["wall_time", "voltage_V", "pcb_current_uA"])
-    try:
-        while vs.is_connected:
-            s = vs.peek_latest_sample(ch)
-            if s is not None:
-                w.writerow([f"{time.time():.3f}",
-                            f"{s.voltage:.6f}",
-                            f"{s.current:.6f}"])
-                f.flush()
-            time.sleep(1.0)   # sampling cadence
-    except KeyboardInterrupt:
-        pass
-    finally:
-        vs.send_off(ch)
-        vs.stop_reading()
-        vs.disconnect()
-```
-
-## Example — sweep
-
-```python
-import time
-from vs_controller import VoltageSourceController
-
-vs = VoltageSourceController()
-vs.log_callback = lambda s: print("[esp]", s)
-
-vs.connect(vs.guess_port(), 115200)
-vs.start_reading(output_dir="output")
-
-ch = 0
-vs.clear_channel_data(ch)            # discard any prior samples
-vs.start_sweep_log(ch)               # per-channel TXT, auto-filled by the reader
-vs.send_sweep(ch, range_v=1.0, step_mv=10)
-
-try:
-    # Wait for the firmware to report OFF (mode == 2) after finishing the sweep.
-    while vs.is_connected:
-        s = vs.peek_latest_sample(ch)
-        if s is not None and s.mode >= 2:
-            break
-        time.sleep(0.1)
-
-    data = vs.get_channel_data(ch)   # full sweep, in order
-    print(f"sweep collected {len(data)} points → {vs.sweep_log_path(ch)}")
-finally:
-    vs.stop_sweep_log(ch)
-    vs.send_off(ch)
-    vs.stop_reading()
-    vs.disconnect()
-```
