@@ -4,7 +4,7 @@
 
 | <img src="./Documentation/images/calib_current_sense.jpeg" width="300"> | <img src="./Documentation/images/dac_pins.png" width="240"> |
 |:---:|:---:|
-| *Required resistors and pin for calibration* | *Probe DAC's $V_{REFIN}$ pin (4th pin)* |
+| *Required resistors and pin for calibration* | *Probe DAC's V_REFIN pin (4th pin) for 2.5V* |
 
 </div>
 
