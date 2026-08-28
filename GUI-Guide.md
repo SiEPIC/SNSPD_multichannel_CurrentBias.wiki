@@ -16,7 +16,7 @@
 
 <br>
 <div align="center">
-<img src="./Documentation/images/reboot_button.png" alt="Device Manager" width="30%">
+<img src="./Documentation/images/reboot_button.png" alt="Device Manager" width="10%">
 </div>
 
 **After connecting, always reboot ESP32 to avoid initialization failure**
