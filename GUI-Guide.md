@@ -15,7 +15,7 @@
 - When the disconnection button is clicked, all channels will be set to `IDLE` mode before full disconnection.
 
 <br>
-<table>
+<table border="0">
 <tr>
 <td valign="top">
 
