@@ -14,6 +14,18 @@
 - If the port does not show up, look for the USB port by following [multiple USB port guide](Firmware-Installation#flash-firmware)
 - When the disconnection button is clicked, all channels will be set to `IDLE` mode before full disconnection.
 
+<br>
+<blockquote style="overflow:auto">
+
+<img src="./Documentation/images/reboot_button.png" alt="Device Manager" width="25%" align="right" style="margin-left: 20px;">
+
+
+**After connecting, always reboot ESP32 to avoid initialization failure**
+
+Initialization failure occurs when USB is connected before 9V power adapter is plugged in
+
+</blockquote>
+
 ### 2. Steady Mode
 - Source steady biasing current at set voltage
 - $1 k \Omega$ and $100 k \Omega$ resistors are in series to supply current to the nano-wire with set DAC voltage
