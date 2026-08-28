@@ -15,16 +15,22 @@
 - When the disconnection button is clicked, all channels will be set to `IDLE` mode before full disconnection.
 
 <br>
-<blockquote style="overflow:auto">
-
-<img src="./Documentation/images/reboot_button.png" alt="Device Manager" width="25%" align="right" style="margin-left: 20px;">
-
+<table>
+<tr>
+<td valign="top">
 
 **After connecting, always reboot ESP32 to avoid initialization failure**
 
 Initialization failure occurs when USB is connected before 9V power adapter is plugged in
 
-</blockquote>
+</td>
+<td width="30%">
+
+<img src="./Documentation/images/reboot_button.png" alt="Device Manager" width="100%">
+
+</td>
+</tr>
+</table>
 
 ### 2. Steady Mode
 - Source steady biasing current at set voltage
